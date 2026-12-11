@@ -1,4 +1,4 @@
-# CheXscale: Concept-Level Scaling Laws For Medical Text-to-Image Generative Models
+# Concept-Level Scaling Laws For Medical Text-to-Image Generative Models
 
 Academic project website, served with GitHub Pages.
 
