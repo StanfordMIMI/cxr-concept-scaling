@@ -42,6 +42,31 @@
       font-size: 1.1rem;
     }
     .placeholder-figure.is-short { aspect-ratio: 16 / 5; }
+
+    /* Title row: logo on the left, balanced by an equal-width spacer on the right
+       so the title itself sits at the true center of the page */
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .title-row .title { margin-bottom: 0 !important; font-size: 2.6rem; }
+    .title-logo {
+      height: 80px;
+      width: auto;
+      flex: 0 0 auto;
+      margin-top: -10px;
+    }
+    .title-logo-spacer {
+      flex: 0 0 120px; /* same width as the logo at 80px height */
+    }
+    @media (max-width: 768px) {
+      .title-row { flex-direction: column; gap: 10px; }
+      .title-logo { margin-top: 0; }
+      .title-logo-spacer { display: none; }
+      .title-row .title { font-size: 2rem; }
+    }
   </style>
 </head>
 
@@ -51,9 +76,10 @@
       <div class="container">
         <div class="columns is-centered">
           <div class="column has-text-centered">
-            <div style="display: flex; align-items: center; justify-content: center;">
-              <img src="./static/images/logo.png" alt="Project Logo" style="margin-right: 5px; height: 80px; margin-top: -10px;">
+            <div class="title-row">
+              <img class="title-logo" src="./static/images/logo.png" alt="Project Logo">
               <h1 class="title is-1 publication-title">Concept-Level Scaling Laws For<br>Medical Text-to-Image Generative Models</h1>
+              <span class="title-logo-spacer" aria-hidden="true"></span>
             </div>
             <div style="margin-bottom: 15px;"></div>
             <!-- AUTHORS & INSTITUTIONS (hidden until ready)
