@@ -1,10 +1,6 @@
-# Project Page (placeholder)
+# CheXscale: Concept-Level Scaling Laws For Medical Text-to-Image Generative Models
 
-Placeholder academic project website, served with GitHub Pages.
-
-Edit `index.html` to fill in the title, authors, links, abstract, figures and BibTeX.
-Put images in `static/images/` and videos in `static/videos/`, then replace each
-`<div class="placeholder-figure">` with an `<img>` or `<video>` tag.
+Academic project website, served with GitHub Pages.
 
 ## Credits
 
