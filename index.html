@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Concept-Level Scaling Laws For Medical Text-to-Image Generative Models</title>
+  <meta name="description" content="We use scaling laws to measure and predict how well text-to-image models learn to generate individual findings in chest radiographs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://stanfordmimi.github.io/cxr-concept-scaling/">
+  <meta property="og:title" content="Concept-Level Scaling Laws For Medical Text-to-Image Generative Models">
+  <meta property="og:description" content="We use scaling laws to measure and predict how well text-to-image models learn to generate individual findings in chest radiographs.">
+  <meta property="og:image" content="https://stanfordmimi.github.io/cxr-concept-scaling/static/images/logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="360">
+  <meta property="og:image:height" content="241">
+  <meta property="og:image:alt" content="Project logo showing a yellow sigmoid curve">
+  <meta name="twitter:card" content="summary">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js?v=figure2-preview"></script>
+
+  <link rel="icon" href="./static/images/logo.png">
+
+  <script type="text/javascript" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+  <style>
+    /* Placeholder boxes standing in for figures/videos until real content is added */
+    .placeholder-figure {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      border: 2px dashed #c8c8c8;
+      border-radius: 10px;
+      background: #f7f7f7;
+      color: #9a9a9a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Google Sans', sans-serif;
+      font-size: 1.1rem;
+    }
+    .placeholder-figure.is-short { aspect-ratio: 16 / 5; }
+
+    /* Title row: logo on the left, balanced by an equal-width spacer on the right
+       so the title itself sits at the true center of the page */
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .title-row .title { margin-bottom: 0 !important; font-size: 2.6rem; }
+    .title-logo {
+      height: 80px;
+      width: auto;
+      flex: 0 0 auto;
+      margin-top: -10px;
+    }
+    .title-logo-spacer {
+      flex: 0 0 120px; /* same width as the logo at 80px height */
+    }
+    @media (max-width: 768px) {
+      .title-row { flex-direction: column; gap: 10px; }
+      .title-logo { margin-top: 0; }
+      .title-logo-spacer { display: none; }
+      .title-row .title { font-size: 2rem; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <section class="hero">
+    <div class="hero-body no-bottom-padding">
+      <div class="container">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <div class="title-row">
+              <img class="title-logo" src="./static/images/logo.png" alt="Project Logo">
+              <h1 class="title is-1 publication-title">Concept-Level Scaling Laws For<br>Medical Text-to-Image Generative Models</h1>
+              <span class="title-logo-spacer" aria-hidden="true"></span>
+            </div>
+            <div style="margin-bottom: 15px;"></div>
+            <!-- AUTHORS & INSTITUTIONS (hidden until ready)
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">
+                <a target="_blank" href="#">Author One</a><sup>1</sup>&nbsp;&nbsp;&nbsp;
+                <a target="_blank" href="#">Author Two</a><sup>2</sup>&nbsp;&nbsp;&nbsp;
+                <a target="_blank" href="#">Author Three</a><sup>1</sup>&nbsp;&nbsp;&nbsp;
+                <a target="_blank" href="#">Author Four</a><sup>2</sup>&nbsp;&nbsp;&nbsp;<br>
+                <br><sup>1</sup>Institution One&nbsp;&nbsp;&nbsp;&nbsp;<sup>2</sup>Institution Two
+              </span>
+            </div>
+            -->
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <!-- arXiv Link. -->
+                <span class="link-block">
+                  <a target="_blank" href="https://arxiv.org/abs/2612.32625" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                    <span>ArXiv</span>
+                  </a>
+                </span>
+                <!-- Code Link. -->
+                <span class="link-block">
+                  <a target="_blank" href="https://github.com/stefania-moroianu/cxr-concept-scaling-laws" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <!-- Hugging Face Link. -->
+                <span class="link-block">
+                  <a target="_blank" href="https://huggingface.co/collections/stanfordmimi/cxr-concept-scaling-laws" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><img src="static/images/hf_icon.svg" /></span>
+                    <span>Hugging Face</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <figure class="image study-design-figure">
+          <img src="./assets/figure1_study_design.svg" alt="Figure 1: overview of scaling text-to-image diffusion models, the judge panel, and the scaling law assessment pipeline" width="1589" height="974">
+          <figcaption class="project-caption">
+            <strong>Experimental Design:</strong>
+            (a) A common pretrained generative model is fine-tuned on nested subsets of real image–report pairs, with checkpoints spanning multiple training epochs.
+            (b) Diagnostic judges are trained on real images, while separate pretrained encoders provide distributional representations.
+            (c) Synthetic radiographs generated from held-out prompts are evaluated against diagnostic and distributional real-image references. Synthetic image quality metrics are used to derive empirical scaling laws.
+          </figcaption>
+        </figure>
+        <!-- TEASER SUMMARY (hidden until ready)
+        <br>
+        <h2 class="subtitle">
+          <strong>Project Name</strong> is a one-to-two sentence summary of the project. Describe what it does and why it matters here. This page is a placeholder and will be updated soon.
+        </h2>
+        -->
+      </div>
+    </div>
+  </section>
+
+  <section class="section abstract-section" aria-labelledby="abstract-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="abstract-title">Abstract</h2>
+      <div class="content has-text-justified abstract-copy">
+        <p>
+          Text-to-image generative models are increasingly used to mitigate data scarcity in medical imaging.
+          Yet they must first learn to depict each finding from the same limited, imbalanced real data they are meant to supplement.
+          A single chest radiograph can contain several findings, or concepts, whose prevalence can differ by more than tenfold.
+          How well a generative model learns each concept, and how much training it needs, remains unknown.
+          We answer this question with, to our knowledge, the first concept-level scaling laws for medical text-to-image generation.
+          We measure training by concept exposure: the total number of images showing a concept that the model sees, counting repeats.
+          We fine-tune Stable Diffusion 3.5 Medium on eleven nested chest radiograph datasets of increasing size.
+          A panel of classifiers trained on real radiographs then measures how reliably synthetic images depict their prompted concepts (AUROC).
+          Across nine radiographic concepts, AUROC rises with exposure along sigmoid curves (\(R^2 = 0.85\)–\(0.94\)).
+          Fitted to eight training runs, these curves forecast learning in three runs they have never seen (\(R^2 = 0.87\)–\(0.96\)).
+          Surprisingly, required exposure does not track prevalence: emphysema (\(2.2\%\) prevalence) reaches real-image AUROC with a tenth of the exposure needed for pleural effusion (\(29.8\%\) prevalence).
+          Conditioning on concept keywords instead of full report impressions makes AUROC rise fastest at lower exposure for eight of nine concepts.
+          Within the tested budgets, larger datasets offer no consistent advantage over further training on smaller datasets at matched compute.
+          High AUROC, however, is not enough: synthetic images still miss much of the variation in real radiographs (synthetic coverage \(0.43\)–\(0.69\) vs. \(0.75\)–\(0.93\) for real images).
+          Coverage should therefore be checked before synthetic images are used for augmentation.
+          These results make concept exposure a practical unit for planning and forecasting the training of medical generative models.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="qualitative-results-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="qualitative-results-title">
+        Qualitative Results: Synthetic CXRs From Models With<br class="is-hidden-touch">
+        Different Concept Exposure Levels
+      </h2>
+      <figure class="image">
+        <img
+          class="results-figure-image"
+          src="./assets/figure2_visuals_preview.png"
+          data-full-src="./assets/figure2_visuals.svg"
+          width="1304"
+          height="1247"
+          decoding="async"
+          alt="Figure 2: synthetic chest radiographs from models trained at different levels of concept exposure">
+        <figcaption class="project-caption">
+          <strong>Qualitative Results:</strong> Synthetic CXRs prompted for pleural effusion, across training dataset sizes (rows, color-coded) and training epochs (columns), with real examples in the top row.
+          We calculate the <strong>concept exposure</strong> of each model checkpoint as \(P_i = U_i \times E\), where \(U_i\) is the number of unique training images labeled positive for concept \(i\), and \(E\) is the number of epochs the model was trained for; repeated presentations of the same image are therefore counted at every epoch.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sigmoid-characterization-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="sigmoid-characterization-title">Sigmoid Curves Characterize Concept Learning</h2>
+      <figure class="image">
+        <img class="results-figure-image" src="./assets/figure3_A.svg" width="1144" height="961" alt="Figure 3A: sigmoid fits of concept learning as a function of training exposure">
+        <figcaption class="project-caption">
+          <strong>Quantitative Results:</strong> To quantify how diagnostic alignment develops with training, we fit a generalized sigmoid curve for each concept, relating judge-panel AUROC to log-scale concept exposure, \(\log_{10}(P_i)\).
+          Each point is the judge-panel AUROC of one model checkpoint on 556 synthetic radiographs; color indicates training dataset size.
+          Each fit pools checkpoints from all dataset sizes.
+          The fitted reference crossing marks where the curve reaches the concept's real-image AUROC.
+          The fitted inflection point marks the exposure at which improvement is steepest, indicating the order of magnitude of exposure at which each concept is learned most rapidly.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section sigmoid-gallery" aria-labelledby="sigmoid-gallery-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="sigmoid-gallery-title">Sigmoid Curves Predict Concept Learning</h2>
+      <div class="sigmoid-gallery-viewer">
+        <img
+          class="sigmoid-gallery-main-image"
+          src="./assets/carousel_sigmoid_impression/extA_heldout_all.svg"
+          alt="Sigmoid curves for all held-out data"
+          id="sigmoid-gallery-main-image">
+      </div>
+      <div class="sigmoid-gallery-thumbnails" role="group" aria-label="Choose an impression conditioning plot">
+        <button class="sigmoid-gallery-thumbnail is-active" type="button" aria-pressed="true" aria-label="Show all held-out data" data-alt="Sigmoid curves for all held-out data">
+          <img src="./assets/carousel_sigmoid_impression/extA_heldout_all.svg" alt="">
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show all dataset sizes" data-alt="Sigmoid curves for all impression dataset sizes">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_all_rungs.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>all dataset sizes</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 100% data" data-alt="Sigmoid curve for impression rung k00">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k00.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>100% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 50% data" data-alt="Sigmoid curve for impression rung k01">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k01.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>50% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 25% data" data-alt="Sigmoid curve for impression rung k02">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k02.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>25% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 12.5% data" data-alt="Sigmoid curve for impression rung k03">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k03.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>12.5% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 6.25% data" data-alt="Sigmoid curve for impression rung k04">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k04.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>6.25% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 3.13% data" data-alt="Sigmoid curve for impression rung k05">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k05.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>3.13% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 1.56% data" data-alt="Sigmoid curve for impression rung k06">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k06.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>1.56% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 0.78% data" data-alt="Sigmoid curve for impression rung k07">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k07.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>0.78% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 0.39% data" data-alt="Sigmoid curve for impression rung k08">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k08.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>0.39% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 0.20% data" data-alt="Sigmoid curve for impression rung k09">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k09.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>0.20% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show 0.10% data" data-alt="Sigmoid curve for impression rung k10">
+          <img src="./assets/carousel_sigmoid_impression/extA_impression_k10.svg" alt="">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>impression<br>0.10% data</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sigmoid-gallery" aria-labelledby="keyword-gallery-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="keyword-gallery-title">Simplified Text Conditioning Shifts Concept Learning to Lower Exposure</h2>
+      <div class="sigmoid-gallery-viewer">
+        <img
+          class="sigmoid-gallery-main-image"
+          src="./assets/carousel_sigmoid_keyword/figC_matched_comparison.svg"
+          alt="Matched comparison of concept learning with report impressions and concept keywords"
+          loading="lazy">
+      </div>
+      <div class="sigmoid-gallery-thumbnails" role="group" aria-label="Choose a keyword conditioning plot">
+        <button class="sigmoid-gallery-thumbnail is-active" type="button" aria-pressed="true" aria-label="Show the matched comparison" data-alt="Matched comparison of concept learning with report impressions and concept keywords">
+          <img src="./assets/carousel_sigmoid_keyword/figC_matched_comparison.svg" alt="" loading="lazy">
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: all dataset sizes" data-alt="Sigmoid curves for keyword conditioning across all dataset sizes">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_all_rungs.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>all dataset sizes</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 100% data" data-alt="Sigmoid curves for keyword conditioning with 100% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k00.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>100% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 50% data" data-alt="Sigmoid curves for keyword conditioning with 50% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k01.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>50% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 25% data" data-alt="Sigmoid curves for keyword conditioning with 25% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k02.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>25% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 12.5% data" data-alt="Sigmoid curves for keyword conditioning with 12.5% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k03.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>12.5% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 6.25% data" data-alt="Sigmoid curves for keyword conditioning with 6.25% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k04.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>6.25% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 3.13% data" data-alt="Sigmoid curves for keyword conditioning with 3.13% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k05.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>3.13% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 1.56% data" data-alt="Sigmoid curves for keyword conditioning with 1.56% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k06.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>1.56% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 0.78% data" data-alt="Sigmoid curves for keyword conditioning with 0.78% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k07.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>0.78% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 0.39% data" data-alt="Sigmoid curves for keyword conditioning with 0.39% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k08.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>0.39% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 0.20% data" data-alt="Sigmoid curves for keyword conditioning with 0.20% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k09.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>0.20% data</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show keyword conditioning: 0.10% data" data-alt="Sigmoid curves for keyword conditioning with 0.10% of the training data">
+          <img src="./assets/carousel_sigmoid_keyword/extA_keyword_k10.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span>keywords<br>0.10% data</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sigmoid-gallery" aria-labelledby="disease-gallery-title">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered" id="disease-gallery-title">Diagnostic Alignment and Distributional Metrics</h2>
+      <div class="sigmoid-gallery-viewer">
+        <img
+          class="sigmoid-gallery-main-image"
+          src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_0_No_Finding.svg"
+          alt="Diagnostic alignment and distributional metrics for No Finding"
+          loading="lazy">
+      </div>
+      <div class="sigmoid-gallery-thumbnails" role="group" aria-label="Choose a finding to view its metrics">
+        <button class="sigmoid-gallery-thumbnail is-active" type="button" aria-pressed="true" aria-label="Show No Finding" data-alt="Diagnostic alignment and distributional metrics for No Finding">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_0_No_Finding.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">No Finding</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Atelectasis" data-alt="Diagnostic alignment and distributional metrics for Atelectasis">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_4_Atelectasis.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Atelectasis</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Cardiomegaly" data-alt="Diagnostic alignment and distributional metrics for Cardiomegaly">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_26_Cardiomegaly.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Cardiomegaly</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Edema" data-alt="Diagnostic alignment and distributional metrics for Edema">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_2_Edema.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Edema</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Emphysema" data-alt="Diagnostic alignment and distributional metrics for Emphysema">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_13_Emphysema.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Emphysema</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Lung Collapse" data-alt="Diagnostic alignment and distributional metrics for Lung Collapse">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_6_Lung_collapse.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Lung Collapse</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Pleural Effusion" data-alt="Diagnostic alignment and distributional metrics for Pleural Effusion">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_21_Pleural_effusion.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Pleural Effusion</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Pneumonia" data-alt="Diagnostic alignment and distributional metrics for Pneumonia">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_3_Pneumonia.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Pneumonia</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Pneumothorax" data-alt="Diagnostic alignment and distributional metrics for Pneumothorax">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_18_Pneumothorax.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Pneumothorax</span></span>
+        </button>
+        <button class="sigmoid-gallery-thumbnail" type="button" aria-pressed="false" aria-label="Show Pulmonary Congestion" data-alt="Diagnostic alignment and distributional metrics for Pulmonary Congestion">
+          <img src="./assets/carousel_by_disease/metrics2x2_impression_pos_label_15_Pulm_congestion.svg" alt="" loading="lazy">
+          <span class="sigmoid-gallery-thumbnail-label" aria-hidden="true"><span class="disease-name">Pulmonary Congestion</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLACEHOLDER SECTIONS: Abstract, Method, Results, BibTeX (hidden until ready)
+  <section class="hero is-small">
+    <div class="hero-body">
+      <div class="container is-two-thirds">
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-two-thirds">
+            <h2 class="title is-3">Abstract</h2>
+          </div>
+        </div>
+        <div class="columns is-centered has-text-centered">
+          <div class="column is-two-thirds">
+            <div class="content has-text-justified">
+              The abstract will appear here. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section body">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-full-width">
+          <h2 class="title is-3" style="text-align: center; padding-bottom: 10px; margin-top: -40px;">Method</h2>
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div class="placeholder-figure">Method figure coming soon</div>
+              <p style="text-align: left; font-size: 18px; margin-top: 20px;"><strong>Method overview. </strong>A caption describing the method figure will go here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section body">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-full-width">
+          <h2 class="title is-3" style="text-align: center; padding-bottom: 10px; margin-top: -40px;">Results</h2>
+          <div class="columns is-centered">
+            <div class="column is-four-fifths">
+              <div class="placeholder-figure is-short">Results coming soon</div>
+              <p style="text-align: left; font-size: 18px; margin-top: 20px;"><strong>Main results. </strong>A caption describing the results will go here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <h2 class="title">BibTeX</h2>
+      <pre><code>@misc{author2026project,
+        title={Concept-Level Scaling Laws For Medical Text-to-Image Generative Models},
+        author={Author One and Author Two and Author Three and Author Four},
+        year={2026},
+      }</code></pre>
+    </div>
+  </section>
+  END PLACEHOLDER SECTIONS -->
+
+  <br><br><br>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-8">
+          <div class="content">
+            <a style="color:hsla(194, 67%, 58%, 0.862)" href="#top"><i class="fa fa-arrow-up"></i><br/>Return to top</a>
+            <p>
+              Website adapted from <a style="color:hsla(194, 67%, 58%, 0.862)" href="https://github.com/nerfies/nerfies.github.io">NeRFies</a> and <a style="color:hsla(194, 67%, 58%, 0.862)" href="https://microsoft.github.io/Magma/">Magma</a> under <a style="color:hsla(194, 67%, 58%, 0.862)" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
